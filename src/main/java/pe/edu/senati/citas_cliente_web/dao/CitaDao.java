@@ -1,73 +1,47 @@
 package pe.edu.senati.citas_cliente_web.dao;
 
-import java.sql.PreparedStatement;
 import java.time.LocalDate;
-import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
-import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.jdbc.core.RowMapper;
-import org.springframework.jdbc.support.GeneratedKeyHolder;
-import org.springframework.jdbc.support.KeyHolder;
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.PersistenceContext;
 import org.springframework.stereotype.Repository;
+import org.springframework.transaction.annotation.Transactional;
 import pe.edu.senati.citas_cliente_web.modelo.Cita;
 
-/** DAO: todo el SQL de la tabla citas está aquí y en ningún otro lugar. */
+/** El mismo DAO de la clase 1, con los mismos métodos. Por dentro: EntityManager y JPQL en lugar de SQL. */
 @Repository
 public class CitaDao {
 
-    private final JdbcTemplate jdbc;
+    @PersistenceContext
+    private EntityManager em;  // el "administrador" de las entidades
 
-    public CitaDao(JdbcTemplate jdbc) {
-        this.jdbc = jdbc;
-    }
-
-    /** Cómo se convierte una fila del resultado en un objeto Cita. */
-    private static final RowMapper<Cita> FILA = (rs, numFila) -> {
-        Cita x = new Cita();
-        x.setId(rs.getLong("id"));
-        x.setClienteId(rs.getObject("cliente_id", Long.class));
-        x.setTerapistaId(rs.getObject("terapista_id", Long.class));
-        x.setServicioId(rs.getObject("servicio_id", Long.class));
-        x.setHoraProgramada(rs.getObject("hora_programada", LocalDateTime.class));
-        x.setEstado(rs.getObject("estado", String.class));
-        x.setValoracion(rs.getObject("valoracion", Integer.class));
-        return x;
-    };
-
-    /** Los de un día: desde las 00:00 hasta antes de las 00:00 del día siguiente. */
     public List<Cita> listar(LocalDate fecha) {
-        return jdbc.query(
-            "SELECT * FROM citas WHERE hora_programada >= ? AND hora_programada < ? ORDER BY hora_programada",
-            FILA, fecha.atStartOfDay(), fecha.plusDays(1).atStartOfDay()
-        );
+        return em.createQuery("SELECT c FROM Cita c WHERE c.horaProgramada >= :desde AND c.horaProgramada < :hasta ORDER BY c.horaProgramada", Cita.class)
+                .setParameter("desde", fecha.atStartOfDay())
+                .setParameter("hasta", fecha.plusDays(1).atStartOfDay())
+                .getResultList();
     }
 
     public Optional<Cita> buscar(Long id) {
-        return jdbc.query("SELECT * FROM citas WHERE id = ?", FILA, id).stream().findFirst();
+        return Optional.ofNullable(em.find(Cita.class, id));  // SELECT por id, sin escribirlo
     }
 
-    /** INSERT con PreparedStatement y devuelve el registro con el id que generó la base. */
+    @Transactional
     public Cita crear(Cita x) {
-        KeyHolder clave = new GeneratedKeyHolder();
-        jdbc.update(con -> {
-            PreparedStatement ps = con.prepareStatement(
-                "INSERT INTO citas (cliente_id, terapista_id, servicio_id, hora_programada, estado, valoracion) VALUES (?, ?, ?, ?, 'RESERVADA', NULL)",
-                new String[] {"id"}
-            );
-            Object[] valores = {x.getClienteId(), x.getTerapistaId(), x.getServicioId(), x.getHoraProgramada()};
-            for (int i = 0; i < valores.length; i++) {
-                ps.setObject(i + 1, valores[i]); // el ? número i + 1
-            }
-            return ps;
-        }, clave);
-        x.setId(clave.getKey().longValue());
+        x.setId(null);
         x.setEstado("RESERVADA");
         x.setValoracion(null);
-        return x;
+        em.persist(x);  // nueva -> administrada: JPA hará el INSERT
+        em.flush();     // ejecuta el INSERT ahora (un dato repetido da error aquí)
+        return x;       // ya tiene el id generado
     }
 
+    @Transactional
     public void cambiarEstado(Long id, String valor) {
-        jdbc.update("UPDATE citas SET estado = ? WHERE id = ?", valor, id);
+        Cita actual = em.find(Cita.class, id);
+        if (actual != null) {
+            actual.setEstado(valor);  // dirty checking
+        }
     }
 }
