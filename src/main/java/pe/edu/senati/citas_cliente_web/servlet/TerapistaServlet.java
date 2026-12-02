@@ -14,6 +14,9 @@ import pe.edu.senati.citas_cliente_web.modelo.Terapista;
  *   GET    /api/terapistas?activos=true
  *   GET    /api/terapistas/{id}
  *   PUT    /api/terapistas/{id}
+ *   GET    /api/terapistas/{id}/servicios         NUEVO
+ *   PUT    /api/terapistas/{id}/servicios/{sId}   NUEVO
+ *   DELETE /api/terapistas/{id}/servicios/{sId}   NUEVO
  */
 @WebServlet("/api/terapistas/*")
 public class TerapistaServlet extends HttpServlet {
@@ -35,6 +38,14 @@ public class TerapistaServlet extends HttpServlet {
                 json.enviar(resp, 200, dao.listar(filtro));
                 return;
             }
+            if ("servicios".equals(json.subruta(req))) {
+                if (dao.buscar(id).isEmpty()) {
+                    json.error(resp, 404, "No existe el terapista " + id);
+                } else {
+                    json.enviar(resp, 200, dao.servicios(id));
+                }
+                return;
+            }
             dao.buscar(id).ifPresentOrElse(
                     terapista -> json.enviar(resp, 200, terapista),
                     () -> json.error(resp, 404, "No existe el terapista " + id));
@@ -49,6 +60,15 @@ public class TerapistaServlet extends HttpServlet {
             Long id = json.idDeRuta(req);
             if (id == null) {
                 json.error(resp, 400, "Falta el id en la ruta: /api/terapistas/{id}");
+                return;
+            }
+            Long sId = idSecundario(req);
+            if (sId != null) {
+                if (!dao.agregarServicio(id, sId)) {
+                    json.error(resp, 404, "No existe el terapista o el servicio");
+                    return;
+                }
+                json.enviar(resp, 200, dao.servicios(id));
                 return;
             }
             Terapista terapista = json.leer(req, Terapista.class);
@@ -73,5 +93,33 @@ public class TerapistaServlet extends HttpServlet {
         if (terapista.getActivo() == null) {
             throw new IllegalArgumentException("Falta el campo Activo");
         }
+    }
+
+    @Override
+    protected void doDelete(HttpServletRequest req, HttpServletResponse resp) {
+        try {
+            Long id = json.idDeRuta(req);
+            Long sId = idSecundario(req);
+            if (id == null || sId == null || !dao.quitarServicio(id, sId)) {
+                json.error(resp, 404, "Ese terapista no tiene ese servicio");
+                return;
+            }
+            resp.setStatus(204);
+        } catch (IllegalArgumentException e) {
+            json.error(resp, 400, e.getMessage());
+        }
+    }
+
+    /** /2/servicios/5 -> 5 */
+    private Long idSecundario(HttpServletRequest req) {
+        String[] partes = req.getPathInfo() == null ? new String[0] : req.getPathInfo().split("/");
+        if (partes.length == 4 && partes[2].equals("servicios")) {
+            try {
+                return Long.valueOf(partes[3]);
+            } catch (NumberFormatException e) {
+                throw new IllegalArgumentException("El id debe ser un número");
+            }
+        }
+        return null;
     }
 }

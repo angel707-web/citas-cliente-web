@@ -1,10 +1,16 @@
 package pe.edu.senati.citas_cliente_web.modelo;
 
+import java.util.HashSet;
+import java.util.Set;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.JoinTable;
+import jakarta.persistence.ManyToMany;
 import jakarta.persistence.Table;
 
 /** Entidad JPA: la clase Terapista de la clase 1, ahora unida a la tabla terapistas con anotaciones. */
@@ -31,6 +37,14 @@ public class Terapista {
     @Column(nullable = false)
     private Boolean activo;
 
+    /** Muchos a muchos: Hibernate lee y escribe la tabla intermedia terapista_servicios por nosotros. */
+    @ManyToMany  // LAZY por defecto: se cargan solo cuando se usan
+    @JoinTable(name = "terapista_servicios",
+            joinColumns = @JoinColumn(name = "terapista_id"),
+            inverseJoinColumns = @JoinColumn(name = "servicio_id"))
+    @JsonIgnore  // no se envía en el JSON (para eso está /api/terapistas/{id}/servicios)
+    private Set<Servicio> servicios = new HashSet<>();
+
     public Long getId() { return id; }
     public void setId(Long id) { this.id = id; }
     public String getNombres() { return nombres; }
@@ -43,4 +57,5 @@ public class Terapista {
     public void setTelefono(String telefono) { this.telefono = telefono; }
     public Boolean getActivo() { return activo; }
     public void setActivo(Boolean activo) { this.activo = activo; }
+    public Set<Servicio> getServicios() { return servicios; }
 }
