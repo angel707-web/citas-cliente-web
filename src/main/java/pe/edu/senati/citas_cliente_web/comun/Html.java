@@ -16,6 +16,7 @@ public final class Html {
     /** Enlaces del menú: ruta y texto. */
     private static final String[][] MENU = {
         {"/web/inicio", "Inicio"},
+        {"/web/hibernate", "Hibernate"},
         {"/web/servicios", "Servicios"},
         {"/web/terapistas", "Terapistas"},
         {"/web/clientes", "Clientes"},
