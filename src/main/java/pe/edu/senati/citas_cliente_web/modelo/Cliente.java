@@ -1,11 +1,16 @@
 package pe.edu.senati.citas_cliente_web.modelo;
 
 import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.List;
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
 
 /** Entidad JPA: la clase Cliente de la clase 1, ahora unida a la tabla clientes con anotaciones. */
@@ -35,6 +40,17 @@ public class Cliente {
     @Column(length = 100)
     private String correo;
 
+    /** Un cliente tiene muchos antecedentes. mappedBy: la clave foránea la maneja Antecedente.cliente */
+    @OneToMany(mappedBy = "cliente", cascade = CascadeType.ALL)
+    @JsonIgnore
+    private List<Antecedente> antecedentes = new ArrayList<>();
+
+    /** Mantiene los dos lados de la relación. Con cascade, guardar el cliente guarda el antecedente. */
+    public void agregarAntecedente(Antecedente hijo) {
+        hijo.setCliente(this);
+        antecedentes.add(hijo);
+    }
+
     public Long getId() { return id; }
     public void setId(Long id) { this.id = id; }
     public String getNombres() { return nombres; }
@@ -49,4 +65,5 @@ public class Cliente {
     public void setTelefono(String telefono) { this.telefono = telefono; }
     public String getCorreo() { return correo; }
     public void setCorreo(String correo) { this.correo = correo; }
+    public List<Antecedente> getAntecedentes() { return antecedentes; }
 }
