@@ -14,6 +14,7 @@
     <a th:href="@{/terapistas}">Terapistas</a>
     <a th:href="@{/clientes}">Clientes</a>
     <a th:href="@{/citas}">Citas</a>
+    <a th:href="@{/hibernate}">Hibernate</a>   <!-- reto 4 -->
     <span class="usuario" th:if="${usuario != null}">
         <span th:text="${usuario.email() + ' · ' + usuario.rol()}">correo · ROL</span>
         <form th:action="@{/logout}" method="post"><button type="submit" class="enlace">Salir</button></form>
