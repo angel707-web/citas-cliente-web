@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos :: cabeza('Citas')}"></head>
+<body>
+<nav th:replace="~{fragmentos :: menu}"></nav>
+<main>
+    <div th:replace="~{fragmentos :: mensajes}"></div>
+    <div class="titulo">
+        <h1>Citas</h1>
+        <a class="boton" th:href="@{/citas/reporte}">Reporte</a>   <!-- reto 4 -->
+        <a class="boton" th:href="@{/citas/nuevo}">Nuevo</a>
+    </div>
+    <!-- Formulario GET: el filtro viaja en la URL (/citas?fecha=...) -->
+    <form class="filtro" th:action="@{/citas}" method="get">
+        <input type="date" name="fecha" th:value="${fecha}" placeholder="">
+        <button type="submit" class="boton">Ver</button>
+        <a th:href="@{/citas}">Limpiar</a>
+    </form>
+    <table>
+        <thead><tr><th>Fecha y hora</th><th>Estado</th><th>Valoración</th><th>Cliente</th><th>Terapista</th><th>Servicio</th><th></th></tr></thead>
+        <tbody>
+        <!-- CitaDTO es un record: x.campo() -->
+        <tr th:each="x : ${citas}">
+            <td th:text="${x.horaProgramada() == null ? '-' : #temporals.format(x.horaProgramada(), 'dd/MM/yyyy HH:mm')}">-</td>
+            <td th:text="${x.estado() != null ? x.estado() : '-'}">-</td>
+            <td th:text="${x.valoracion() != null ? x.valoracion() : '-'}">-</td>
+            <td th:text="${x.cliente()}">-</td>
+            <td th:text="${x.terapista()}">-</td>
+            <td th:text="${x.servicio()}">-</td>
+            <td class="acciones">
+                <form th:if="${x.estado() == 'RESERVADA'}" th:action="@{/citas/{id}/cancelar(id=${x.id()})}" method="post">
+                    <button type="submit" class="enlace">Cancelar</button>
+                </form>
+            </td>
+        </tr>
+        <tr th:if="${#lists.isEmpty(citas)}"><td colspan="7">No hay registros.</td></tr>
+        </tbody>
+    </table>
+</main>
+</body>
+</html>
