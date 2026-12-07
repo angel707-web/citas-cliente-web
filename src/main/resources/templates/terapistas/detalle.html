@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos :: cabeza('Terapista')}"></head>
+<body>
+<nav th:replace="~{fragmentos :: menu}"></nav>
+<main>
+    <div th:replace="~{fragmentos :: mensajes}"></div>
+    <h1>Terapista <span th:text="${x.id}">1</span></h1>
+
+    <table class="ficha">
+        <tr><th>Nombres</th><td th:text="${x.nombres != null ? x.nombres : '-'}">-</td></tr>
+        <tr><th>Apellidos</th><td th:text="${x.apellidos != null ? x.apellidos : '-'}">-</td></tr>
+        <tr><th>DNI</th><td th:text="${x.dni != null ? x.dni : '-'}">-</td></tr>
+        <tr><th>Teléfono</th><td th:text="${x.telefono != null ? x.telefono : '-'}">-</td></tr>
+        <tr><th>Activo</th><td th:text="${x.activo == true ? 'Sí' : 'No'}">-</td></tr>
+    </table>
+
+    <h2>Servicios que atiende</h2>
+    <!-- Reto 4: la lista la arma Thymeleaf en el servidor (antes la llenaba JavaScript con fetch) -->
+    <table>
+        <thead><tr><th>Servicio</th><th>Costo</th><th></th></tr></thead>
+        <tbody>
+        <tr th:each="s : ${servicios}">
+            <td th:text="${s.titulo}">Masaje</td>
+            <td th:text="${'S/ ' + s.costo}">S/ 0</td>
+            <td>
+                <form th:action="@{/terapistas/{id}/servicios/{sid}/quitar(id=${x.id},sid=${s.id})}" method="post">
+                    <button type="submit" class="enlace peligro">Quitar</button>
+                </form>
+            </td>
+        </tr>
+        <tr th:if="${#lists.isEmpty(servicios)}"><td colspan="3">Ninguno.</td></tr>
+        </tbody>
+    </table>
+
+    <form class="filtro" th:action="@{/terapistas/{id}/servicios(id=${x.id})}" method="post">
+        <select name="servicioId">
+            <option th:each="s : ${todos}" th:value="${s.id}" th:text="${s.titulo}">Servicio</option>
+        </select>
+        <button type="submit" class="boton">Agregar</button>
+    </form>
+
+    <a th:href="@{/terapistas}">Volver</a>
+</main>
+</body>
+</html>
