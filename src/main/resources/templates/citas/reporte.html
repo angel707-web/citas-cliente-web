@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos :: cabeza('Citas atendidas e ingresos por servicio')}"></head>
+<body>
+<nav th:replace="~{fragmentos :: menu}"></nav>
+<main>
+    <div th:replace="~{fragmentos :: mensajes}"></div>
+    <div class="titulo">
+        <h1>Citas atendidas e ingresos por servicio</h1>
+        <a th:href="@{/citas}">Volver</a>
+    </div>
+    <table>
+        <thead><tr><th>Nombre</th><th>Citas</th><th>Ingresos</th><th></th></tr></thead>
+        <tbody>
+        <tr th:each="f : ${filas}">
+            <td th:text="${f.nombre()}">Nombre</td>
+            <td th:text="${f.cantidad()}">0</td>
+            <td th:text="${f.total() == null ? '-' : #numbers.formatDecimal(f.total(), 1, 2)}">0</td>
+            <!-- th:style: el ancho de la barra sale del dato (cantidad / máximo) -->
+            <td style="width:40%"><div class="barra" th:style="'width:' + ${f.cantidad() * 100 / maximo} + '%'"></div></td>
+        </tr>
+        <tr th:if="${#lists.isEmpty(filas)}"><td colspan="4">No hay datos.</td></tr>
+        </tbody>
+    </table>
+    <h2>El SQL nativo que ejecuta el DAO</h2>
+    <pre class="sql">SELECT s.titulo, COUNT(*), SUM(s.costo) FROM citas c JOIN servicios s ON s.id = c.servicio_id WHERE c.estado = 'ATENDIDA' GROUP BY s.titulo ORDER BY 3 DESC</pre>
+    <style>
+        .barra { height: 14px; background: #c2410c; border-radius: 4px; min-width: 2px; }
+        .sql { background: #182233; color: #e5e7eb; padding: 14px; border-radius: 8px; white-space: pre-wrap; }
+    </style>
+</main>
+</body>
+</html>
