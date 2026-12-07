@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos :: cabeza('Clientes')}"></head>
+<body>
+<nav th:replace="~{fragmentos :: menu}"></nav>
+<main>
+    <div class="titulo">
+        <h1>Clientes</h1>
+        <a class="boton" th:href="@{/clientes/resumen}">Resumen</a>   <!-- reto 4 -->
+    </div>
+    <!-- Formulario GET: el filtro viaja en la URL (/clientes?dni=...) -->
+    <form class="filtro" th:action="@{/clientes}" method="get">
+        <input type="text" name="dni" th:value="${dni}" placeholder="Inicio de dni">
+        <button type="submit" class="boton">Ver</button>
+        <a th:href="@{/clientes}">Limpiar</a>
+    </form>
+    <table>
+        <thead><tr><th>Nombres</th><th>Apellidos</th><th>DNI</th><th>Fecha de nacimiento</th><th>Teléfono</th><th>Correo</th><th></th></tr></thead>
+        <tbody>
+        <tr th:each="x : ${clientes}">
+            <td th:text="${x.nombres != null ? x.nombres : '-'}">-</td>
+            <td th:text="${x.apellidos != null ? x.apellidos : '-'}">-</td>
+            <td th:text="${x.dni != null ? x.dni : '-'}">-</td>
+            <td th:text="${x.fechaNacimiento == null ? '-' : #temporals.format(x.fechaNacimiento, 'dd/MM/yyyy')}">-</td>
+            <td th:text="${x.telefono != null ? x.telefono : '-'}">-</td>
+            <td th:text="${x.correo != null ? x.correo : '-'}">-</td>
+            <td><a th:href="@{/clientes/{id}(id=${x.id})}">Ver</a></td>
+        </tr>
+        <tr th:if="${#lists.isEmpty(clientes)}"><td colspan="7">No se encontraron registros.</td></tr>
+        </tbody>
+    </table>
+</main>
+</body>
+</html>

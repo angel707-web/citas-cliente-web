@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos :: cabeza('Cliente')}"></head>
+<body>
+<nav th:replace="~{fragmentos :: menu}"></nav>
+<main>
+    <div th:replace="~{fragmentos :: mensajes}"></div>
+    <div class="titulo">
+        <h1 th:text="${x.nombres + ' ' + x.apellidos}">Cliente</h1>
+        <a th:href="@{/clientes}">Volver</a>
+    </div>
+    <table class="ficha">
+        <tr><th>DNI</th><td th:text="${x.dni != null ? x.dni : '-'}">-</td></tr>
+        <tr><th>Fecha de nacimiento</th><td th:text="${x.fechaNacimiento == null ? '-' : #temporals.format(x.fechaNacimiento, 'dd/MM/yyyy')}">-</td></tr>
+        <tr><th>Teléfono</th><td th:text="${x.telefono != null ? x.telefono : '-'}">-</td></tr>
+        <tr><th>Correo</th><td th:text="${x.correo != null ? x.correo : '-'}">-</td></tr>
+    </table>
+
+    <h2>Antecedentes</h2>
+    <table>
+        <thead><tr><th>Fecha</th><th>Descripción</th></tr></thead>
+        <tbody>
+        <tr th:each="a : ${antecedentes}">
+            <td th:text="${a.fecha() == null ? '-' : #temporals.format(a.fecha(), 'dd/MM/yyyy')}">-</td>
+            <td th:text="${a.descripcion()}">-</td>
+        </tr>
+        <tr th:if="${#lists.isEmpty(antecedentes)}"><td colspan="2">Sin antecedentes registrados.</td></tr>
+        </tbody>
+    </table>
+
+    <h3>Agregar antecedente</h3>
+    <form th:action="@{/clientes/{id}/antecedentes(id=${x.id})}" th:object="${form}" method="post">
+        <label>Fecha</label>
+        <input type="date" th:field="*{fecha}">
+        <label>Descripción</label>
+        <input type="text" th:field="*{descripcion}" placeholder="Descripción del antecedente">
+        <p class="aviso error" th:if="${#fields.hasErrors('descripcion')}" th:errors="*{descripcion}">Error</p>
+        <br>
+        <button type="submit" class="boton">Guardar</button>
+    </form>
+</main>
+</body>
+</html>
