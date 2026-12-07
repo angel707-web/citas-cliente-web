@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos :: cabeza('Hibernate')}"></head>
+<body>
+<nav th:replace="~{fragmentos :: menu}"></nav>
+<main>
+    <div th:replace="~{fragmentos :: mensajes}"></div>
+    <h1>Hibernate por dentro</h1>
+
+    <h2>Estadísticas</h2>
+    <table>
+        <thead><tr><th>Contador</th><th>Valor</th><th>Qué significa</th></tr></thead>
+        <tbody>
+        <!-- th:each reemplaza al for de Java; th:text escapa solo (antes: Html.esc) -->
+        <tr th:each="f : ${filas}">
+            <td th:text="${f.texto()}">Consultas SQL</td>
+            <td><b th:text="${f.valor()}">0</b></td>
+            <td th:text="${f.significado()}">-</td>
+        </tr>
+        </tbody>
+    </table>
+    <form th:action="@{/hibernate/reiniciar}" method="post">
+        <button type="submit" class="boton">Reiniciar contadores</button>
+    </form>
+
+    <h2>Probar la caché de segundo nivel</h2>
+    <ol>
+        <li>Pulsa <b>Reiniciar contadores</b>.</li>
+        <li>Abre <a th:href="@{/servicios/{id}/editar(id=1)}" target="_blank">servicio 1</a> y recárgala (F5).</li>
+        <li>Vuelve aquí y recarga: <b>Aciertos de caché</b> subió; en la consola hubo un solo select.</li>
+    </ol>
+
+    <h2>Caché de primer nivel</h2>
+    <p>Dentro de una transacción se pide dos veces el mismo registro con <code>em.find</code>:</p>
+    <table class="ficha">
+        <tr><th>¿Es el mismo objeto?</th>
+            <td><span class="etiqueta" th:classappend="${primer['mismoObjeto'] == true} ? 'si' : 'no'"
+                      th:text="${primer['mismoObjeto'] == true} ? 'Sí' : 'No'">Sí</span></td></tr>
+        <tr><th>Consultas SQL que hizo</th><td th:text="${primer['consultasSql']}">1</td></tr>
+    </table>
+    <p>0 consultas: lo sacó de la caché de segundo nivel. 1 consulta: la primera vez fue a la base y la segunda no.</p>
+</main>
+</body>
+</html>
