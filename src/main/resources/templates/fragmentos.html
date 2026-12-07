@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<!-- Partes que se repiten en todas las páginas. Se usan con th:replace="~{fragmentos :: nombre}" -->
+<head th:fragment="cabeza(titulo)">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${titulo} + ' · Centro de terapias'">Centro de terapias</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<nav th:fragment="menu" class="menu">
+    <a class="marca" th:href="@{/}">Centro de terapias · Cliente</a>
+    <a th:href="@{/servicios}">Servicios</a>
+    <a th:href="@{/terapistas}">Terapistas</a>
+    <a th:href="@{/clientes}">Clientes</a>
+    <a th:href="@{/citas}">Citas</a>
+    <span class="usuario" th:if="${usuario != null}">
+        <span th:text="${usuario.email() + ' · ' + usuario.rol()}">correo · ROL</span>
+        <form th:action="@{/logout}" method="post"><button type="submit" class="enlace">Salir</button></form>
+    </span>
+</nav>
+<div th:fragment="mensajes">
+    <p class="aviso ok" th:if="${mensaje}" th:text="${mensaje}">Guardado</p>
+    <p class="aviso error" th:if="${error}" th:text="${error}">Error</p>
+</div>
+</body>
+</html>

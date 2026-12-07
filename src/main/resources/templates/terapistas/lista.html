@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos :: cabeza('Terapistas')}"></head>
+<body>
+<nav th:replace="~{fragmentos :: menu}"></nav>
+<main>
+    <div th:replace="~{fragmentos :: mensajes}"></div>
+    <div class="titulo">
+        <h1>Terapistas</h1>
+    </div>
+    <form class="filtro" th:action="@{/terapistas}" method="get">
+        <label><input type="checkbox" name="activos" value="true" th:checked="${activos}"> Solo activos</label>
+        <button type="submit" class="boton">Ver</button>
+    </form>
+    <table>
+        <thead><tr><th>Nombres</th><th>Apellidos</th><th>DNI</th><th>Teléfono</th><th>Activo</th><th></th></tr></thead>
+        <tbody>
+        <tr th:each="x : ${terapistas}">
+            <td th:text="${x.nombres != null ? x.nombres : '-'}">-</td>
+            <td th:text="${x.apellidos != null ? x.apellidos : '-'}">-</td>
+            <td th:text="${x.dni != null ? x.dni : '-'}">-</td>
+            <td th:text="${x.telefono != null ? x.telefono : '-'}">-</td>
+            <td th:text="${x.activo == true ? 'Sí' : 'No'}">-</td>
+            <td><a th:href="@{/terapistas/{id}(id=${x.id})}">Ver</a></td>
+        </tr>
+        <tr th:if="${#lists.isEmpty(terapistas)}"><td colspan="6">No se encontraron registros.</td></tr>
+        </tbody>
+    </table>
+</main>
+</body>
+</html>
