@@ -24,10 +24,6 @@
     </table>
     <h2>El SQL nativo que ejecuta el DAO</h2>
     <pre class="sql">SELECT s.titulo, COUNT(*), SUM(s.costo) FROM citas c JOIN servicios s ON s.id = c.servicio_id WHERE c.estado = 'ATENDIDA' GROUP BY s.titulo ORDER BY 3 DESC</pre>
-    <style>
-        .barra { height: 14px; background: #c2410c; border-radius: 4px; min-width: 2px; }
-        .sql { background: #182233; color: #e5e7eb; padding: 14px; border-radius: 8px; white-space: pre-wrap; }
-    </style>
 </main>
 </body>
 </html>

@@ -5,20 +5,27 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title th:text="${titulo} + ' · Centro de terapias'">Centro de terapias</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" th:href="@{/css/app.css}">
 </head>
 <body>
 <nav th:fragment="menu" class="menu">
-    <a class="marca" th:href="@{/}">Centro de terapias · Cliente</a>
-    <a th:href="@{/servicios}">Servicios</a>
-    <a th:href="@{/terapistas}">Terapistas</a>
-    <a th:href="@{/clientes}">Clientes</a>
-    <a th:href="@{/citas}">Citas</a>
-    <a th:href="@{/hibernate}">Hibernate</a>   <!-- reto 4 -->
-    <span class="usuario" th:if="${usuario != null}">
-        <span th:text="${usuario.email() + ' · ' + usuario.rol()}">correo · ROL</span>
-        <form th:action="@{/logout}" method="post"><button type="submit" class="enlace">Salir</button></form>
-    </span>
+    <div class="menu-interno">
+        <a class="marca" th:href="@{/}">Centro de terapias · Cliente</a>
+        <div class="menu-enlaces">
+            <a th:href="@{/servicios}">Servicios</a>
+            <a th:href="@{/terapistas}">Terapistas</a>
+            <a th:href="@{/clientes}">Clientes</a>
+            <a th:href="@{/citas}">Citas</a>
+            <a th:href="@{/hibernate}">Hibernate</a>   <!-- reto 4 -->
+        </div>
+        <span class="usuario" th:if="${usuario != null}">
+            <span class="usuario-pill" th:text="${usuario.email() + ' · ' + usuario.rol()}">correo · ROL</span>
+            <form th:action="@{/logout}" method="post"><button type="submit" class="enlace">Salir</button></form>
+        </span>
+    </div>
 </nav>
 <div th:fragment="mensajes">
     <p class="aviso ok" th:if="${mensaje}" th:text="${mensaje}">Guardado</p>
