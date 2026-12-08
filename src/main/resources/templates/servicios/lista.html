@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos :: cabeza('Servicios')}"></head>
+<body>
+<nav th:replace="~{fragmentos :: menu}"></nav>
+<main>
+    <div th:replace="~{fragmentos :: mensajes}"></div>
+    <div class="titulo">
+        <h1>Servicios</h1>
+        <a class="boton" th:href="@{/servicios/nuevo}">Nuevo</a>
+    </div>
+    <table>
+        <thead>
+        <tr>
+            <th>Título</th>
+            <th>Descripción</th>
+            <th>Costo</th>
+            <th>Duración</th>
+            <th></th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="s : ${servicios}">
+            <td><b th:text="${s.titulo}">Servicio</b></td>
+            <td th:text="${s.descripcion != null ? s.descripcion : '-'}">-</td>
+            <td th:text="${s.costo != null ? 'S/ ' + #numbers.formatDecimal(s.costo, 1, 2) : '-'}">S/ 0.00</td>
+            <td th:text="${s.duracion != null ? s.duracion + ' min' : '-'}">-</td>
+            <td class="acciones">
+                <a class="enlace" th:href="@{/servicios/{id}/editar(id=${s.id})}">Editar</a>
+                <form th:action="@{/servicios/{id}/borrar(id=${s.id})}" method="post">
+                    <button type="submit" class="enlace peligro">Quitar</button>
+                </form>
+            </td>
+        </tr>
+        <tr th:if="${#lists.isEmpty(servicios)}"><td colspan="5">No hay servicios activos.</td></tr>
+        </tbody>
+    </table>
+</main>
+</body>
+</html>
